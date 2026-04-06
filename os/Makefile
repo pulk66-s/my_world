@@ -17,7 +17,7 @@ run: $(BOOT)
 	qemu-system-x86_64 -drive format=raw,file=$(BOOT)
 
 run_debug: $(BOOT)
-	qemu-system-i386 -drive format=raw,file=$(BOOT) -s -S
+	qemu-system-i386 -drive format=raw,file=$(BOOT) -s -S 
 
 $(BOOT): $(OBJ)
 	$(AS) $(ASF) $(OBJ) -o $@

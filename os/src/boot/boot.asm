@@ -33,9 +33,7 @@ _start:
     call read_disk
     cmp ax, 1
     je loop
-;    mov ax, [0x7e00]
-;    call log_hex
-;    call test_print_second_sector
+    call detect_ram_E820
     jmp loop
     jmp switch_32bit
 loop:
@@ -193,19 +191,14 @@ log_hex:
 .loop:
     push bx
     push dx
-
-    mov dx, ax
     xor dx, dx
     mov bx, 16
     div bx
-
     push ax
     push dx
-
     test ax, ax
     jz .print_digit
     call log_hex.loop
-
 .print_digit:
     pop ax
     pop bx
@@ -213,7 +206,6 @@ log_hex:
     add bx, ax
     mov al, [bx]
     call log_char
-
     pop dx
     pop bx
     ret
@@ -224,36 +216,118 @@ dw 0xAA55
 ;; Fetch the memory mapping of the actual PC so we can find see how is structured
 ;; the actual ram
 
-struc E820Entry
-.base resq 1
-.length resq 1
-.type resd 1
-.acp resd 1
-endstruc
+E820_entry:
+.base: dq 0x00
+.length: dq 0x00
+.type: dd 0x00
+.acpi: dd 0x00
+E820_end:
     ; Size of the structure we want to fill in, 20 bytes in this case
     ; 20 tells the BIOS that we are just looking for basic structure
-E820StructSize equ 20
+E820_STRUCT_SIZE equ 20
 SMAP_SIGN equ 0x534D4150
-
+BASE_STR db "Base: ", 0x00
+LENGTH_STR db "Length: ", 0x00
+TYPE_STR db "Type: ", 0x00
+ACPI_STR db "ACPI: ", 0x00
+BX_STR db "bx: ", 0X00
+INT15_ERR db "Int 0x15 error", 0x0D, 0x0A, 0x00
+INT15_SUCCESS db "Int 0x15 Success", 0x0D, 0x0A, 0x00
 detect_ram_E820:
-    push eax
+    push ax
     push ebx
     push ecx
     push edx
-
-    mov di, BIOS_MEM_ENTRY
-
+    xor ebx, ebx
+.loop:
+    mov di, E820_entry
     mov eax, 0xE820
-    mov ebx, 0
-    mov ecx, BIOS_MEM_ENTRY_SIZE
+    mov ecx, E820_STRUCT_SIZE
     mov edx, SMAP_SIGN
-
     int 0x15
+    jc .int_error
+    cmp eax, SMAP_SIGN
+    jne .done
+    jmp .print_sector
+.int_error:
+    mov ax, INT15_ERR
+    call log_str
+    ret
+.print_sector:
+    mov ax, BASE_STR
+    call log_str
+    mov ax, [E820_entry.base + 6]
+    call log_hex
+    mov al, ' '
+    call log_char
+    mov ax, [E820_entry.base + 4]
+    call log_hex
+    mov al, ' '
+    call log_char
+    mov ax, [E820_entry.base + 2]
+    call log_hex
+    mov al, ' '
+    call log_char
+    mov ax, [E820_entry.base]
+    call log_hex
+    mov al, ' '
+    call log_char
 
+    mov ax, LENGTH_STR
+    call log_str
+    mov ax, [E820_entry.length + 6]
+    call log_hex
+    mov al, ' '
+    call log_char
+    mov ax, [E820_entry.length + 4]
+    call log_hex
+    mov al, ' '
+    call log_char
+    mov ax, [E820_entry.length + 2]
+    call log_hex
+    mov al, ' '
+    call log_char
+    mov ax, [E820_entry.length]
+    call log_hex
+    mov al, ' '
+    call log_char
+
+    mov ax, TYPE_STR
+    call log_str
+    mov ax, [E820_entry.type + 2]
+    call log_hex
+    mov al, ' '
+    call log_char
+    mov ax, [E820_entry.type]
+    call log_hex
+    mov al, ' '
+    call log_char
+
+    mov ax, ACPI_STR
+    call log_str
+    mov ax, [E820_entry.acpi + 2]
+    call log_hex
+    mov ax, ' '
+    call log_char
+    mov ax, [E820_entry.acpi]
+    call log_hex
+    mov ax, ' '
+    call log_char
+
+    mov ax, BX_STR
+    call log_str
+    mov ax, bx
+    call log_hex
+    mov ax, NL
+    call log_str
+    test bx, bx
+    jz .done
+    jmp .loop
+.done:
     pop edx
     pop ecx
     pop ebx
-    pop eax
+    pop ax
     ret
 
 ;; This is the full process to go from 16bit to 32bit
