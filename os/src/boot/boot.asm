@@ -74,16 +74,6 @@ read_disk:
     pop cx
     ret
 
-;; This is the full process to go from 16bit to 32bit
-;; - First enable A20 to avoid corrupted CPU writing
-switch_32bit:
-.enable_a20:
-;; Fast A20 method
-    in al, 0x92
-    or al, 0x02
-    and al, 0xFE
-    out 0x92, al
-    jmp loop
 
 
 ;; Detect and log which disk to load
@@ -234,23 +224,18 @@ dw 0xAA55
 ;; Fetch the memory mapping of the actual PC so we can find see how is structured
 ;; the actual ram
 
-BIOS_MEM_ENTRY:
-    BASE_ADDR:  dd 0, 0
-    LENGTH:     dd 0, 0
-    TYPE:       dd 0
-BIOS_MEM_END:
+struc E820Entry
+.base resq 1
+.length resq 1
+.type resd 1
+.acp resd 1
+endstruc
     ; Size of the structure we want to fill in, 20 bytes in this case
     ; 20 tells the BIOS that we are just looking for basic structure
-BIOS_MEM_ENTRY_SIZE equ BIOS_MEM_END - BIOS_MEM_ENTRY
+E820StructSize equ 20
 SMAP_SIGN equ 0x534D4150
 
-RANDOM_MSG db "Hello from second sector", 0x0D, 0x0A, 0X0
-test_print_second_sector:
-    mov ax, RANDOM_MSG
-    call log_str
-    ret
-    
-ram_E820:
+detect_ram_E820:
     push eax
     push ebx
     push ecx
@@ -270,6 +255,17 @@ ram_E820:
     pop ebx
     pop eax
     ret
+
+;; This is the full process to go from 16bit to 32bit
+;; - First enable A20 to avoid corrupted CPU writing
+switch_32bit:
+.enable_a20:
+;; Fast A20 method
+    in al, 0x92
+    or al, 0x02
+    and al, 0xFE
+    out 0x92, al
+    jmp loop
 
 TOTAL_SECTORS equ 10
 times 512 * TOTAL_SECTORS - ($-$$) db 0
