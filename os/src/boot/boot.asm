@@ -1,5 +1,4 @@
 [bits 16]
-[org 0x7c00]
     jmp _start
 
     NL db 0x0D, 0x0A, 0x0
@@ -14,6 +13,7 @@
     NB_DISK_MESSAGE db "Number of disks: ", 0x0
     HEAD_MESSAGE db "Number of heads: ", 0x0
 
+global _start                   ; So the linker can use it
 _start:
     xor ax, ax
     mov ds, ax      ; DS = 0
@@ -28,13 +28,12 @@ _start:
     cmp ax, 1                   ; ax should be 0x80 (first HDD)
     je loop
     mov dl, al    
-    mov al, 5
+    mov al, 4
     mov bx, 0x7e00              ; Right after the boot signature
     call read_disk
     cmp ax, 1
     je loop
     call detect_ram_E820
-    jmp loop
     jmp switch_32bit
 loop:
     jmp loop
@@ -172,6 +171,8 @@ log_int:
     pop bx
     ret
 
+;; Log int in hex form
+;; ax = int number
 log_hex:
 .prefix_print:
     push ax
@@ -332,6 +333,36 @@ detect_ram_E820:
 
 ;; This is the full process to go from 16bit to 32bit
 ;; - First enable A20 to avoid corrupted CPU writing
+;; - Setup the GDT, it's obsolete now but with must set a basic one
+;;   - GDT is a table of 3 entries of 8 bytes that describe a segment
+;;   	- NULL entry
+;;    	- Code entry
+;;      - Data entry
+;; - Setup CRO.PE flag 
+GDT_START:
+.null_entry:
+    dq 0x00
+.code_entry:
+    dw 0xFFFF                   ; Limit 15:0
+    dw 0x0000                   ; Base  15:0
+    db 0x00                     ; Base  23:16
+    db 10011010b                ; Access: P=1 DPL=0 S=1 E=1 DC=0 RW=1 A=0
+    db 11001111b                ; Flags+Limit: G=1 DB=1 L=0 AVL=0 | Limit 19:16=0xF
+    db 0x00                     ; Base  31:24
+.data_entry:
+    dw 0xFFFF
+    dw 0x0000
+    db 0x00
+    db 10010010b                ; Access: P=1 DPL=0 S=1 E=0 DC=0 RW=1 A=0
+    db 11001111b
+    db 0x00    
+GDT_END:
+
+;; Describe the size and the location of the GDT
+GDT_DESCRIPTOR:
+    dw GDT_END - GDT_START - 1
+    dd GDT_START
+
 switch_32bit:
 .enable_a20:
 ;; Fast A20 method
@@ -339,7 +370,36 @@ switch_32bit:
     or al, 0x02
     and al, 0xFE
     out 0x92, al
-    jmp loop
+.enable_gdt:
+    ; the routine must not be stopped, otherwise the BIOS will use 16 bits IVT when dealing with 32 bits
+    ; So we are disabling interrupts
+    ; We will setup our own IVT
+    cli
+    lgdt [GDT_DESCRIPTOR]
+.setup_cro:
+    mov eax, cr0
+    or eax, 1
+    mov cr0, eax               ; Enable Segment Protection
+    jmp 0x08:pm                ; 0x08 is the code segment from the GDT
 
-TOTAL_SECTORS equ 10
-times 512 * TOTAL_SECTORS - ($-$$) db 0
+;; 32 bits code only below
+[bits 32]
+extern stage2                   ; Stage 2 boot, it'll do more complex things to load kernel
+pm:
+.setup_registers:
+    mov ax, 0x10
+    mov ds, ax
+    mov es, ax
+    mov fs, ax
+    mov gs, ax
+    mov ss, ax
+    mov esp, 0x90000
+.test_print:
+    mov edi, 0xB8000
+    mov ah, 0x0F
+    mov al, 'A'
+    mov [edi], ax
+    call stage2
+.secure_loop:                   ; This code should never be executed, kmain should launch an inf loop
+    jmp .secure_loop
+

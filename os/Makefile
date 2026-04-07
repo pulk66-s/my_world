@@ -1,26 +1,44 @@
-AS		:= nasm
-ASF		:= -f bin
-BOOT	:= boot.bin
-SRC		:= src/boot/boot.asm
-OBJ		:= $(SRC:.c=.o)
+LD				:= ld
+LD_FLAGS		:= -m elf_i386 -T linker.ld --oformat binary
+CC				:= gcc
+CFLAGS			:= -W -Wall -Wextra -m32 -ffreestanding -fno-stack-protector -nostdlib -fno-pic -I./inc
+AS				:= nasm
+ASF				:= -f elf32
+BOOT_ASM_SRC	:= src/boot/boot.asm
+BOOT_C_SRC		:= src/boot/boot_stage2.c	\
+				src/boot/vga.c				\
+				src/boot/string.c
+BOOT_OBJ		:= $(BOOT_ASM_SRC:.asm=.o) $(BOOT_C_SRC:.c=.o)
+BOOT			:= boot.bin
+KERNEL			:= kernel.bin
+KERNEL_SRC		:= 
+KERNEL_OBJ		:= $(KERNEL_SRC:.c=.o)
 
-all: $(BOOT)
+
+all: $(KERNEL)
 
 clean:
-	$(RM) $(BOOT)
+	$(RM) $(BOOT_OBJ)
+	$(RM) $(KERNEL_OBJ)
 
 fclean: clean
 
 re: fclean all
 
-run: $(BOOT)
-	qemu-system-x86_64 -drive format=raw,file=$(BOOT)
+run: $(KERNEL)
+	qemu-system-x86_64 -drive format=raw,file=$(KERNEL)
 
-run_debug: $(BOOT)
-	qemu-system-i386 -drive format=raw,file=$(BOOT) -s -S 
+run_debug: $(KERNEL)
+	qemu-system-i386 -drive format=raw,file=$(KERNEL) -s -S 
 
-$(BOOT): $(OBJ)
-	$(AS) $(ASF) $(OBJ) -o $@
+$(KERNEL): $(BOOT_OBJ) $(KERNEL_OBJ)
+	$(LD) $(LD_FLAGS) -o $@ $^
+
+$(BOOT): $(BOOT_OBJ)
+	$(AS) $(ASF) $^ -o $@
 
 %.o: %.asm
-	$(AS) $(ASF) -o $@ -c $<
+	$(AS) $(ASF) -o $@ $^
+
+%.o: %.c
+	$(CC) $(CFLAGS) -o $@ -c $^
