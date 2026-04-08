@@ -1,5 +1,6 @@
 #include "vga.h"
 #include "string.h"
+#include "types.h"
 
 static uint8_t *vmem = (uint8_t *)VGA_MEM;
 
@@ -35,23 +36,31 @@ static void putn(int x, vector2D_t at)
         at.x++;
         x *= -1;
     }
+    if (x == 0) {
+        putc('0', at);
+        return;
+    }
     itoa(x, s);
     putstr(s, at);
 }
 
-static void puth(int x, vector2D_t at)
+static void puth(uint32_t x, vector2D_t at)  // uint32_t au lieu de int
 {
     const char *hex = "0123456789ABCDEF";
-    char s[8] = {0}; // 8 is the max hex size when dealing with 32 bits int
-    int d = 0;
+    char s[9] = {0};   // 8 chiffres hex + null terminator
     int i = 0;
 
     putstr("0x", at);
     at.x += 2;
+
+    if (x == 0) {
+        putc('0', at);
+        return;
+    }
+
     while (x > 0) {
-        d = x % 16;
+        s[i++] = hex[x % 16];
         x /= 16;
-        s[i++] = hex[d];
     }
     revstr(s);
     putstr(s, at);

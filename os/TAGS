@@ -1,0 +1,192 @@
+
+src/kernel/kernel.c,673
+#define VGA_BASE 4,193
+#define VGA_COLS 5,244
+#define VGA_ROWS 6,267
+#define COLOR_OK 7,290
+#define COLOR_ERR 8,327
+#define COLOR_INFO 9,365
+static int vga_col 11,404
+static int vga_row 12,428
+static void vga_clear(14,453
+static void vga_putchar(22,610
+static void vga_print(37,883
+static void vga_print_colored(43,967
+static void vga_print_ok(52,1149
+static void vga_print_err(61,1315
+static void vga_print_hex64(71,1657
+static int check_pointer_size(82,2033
+static uint64_t check_registers(88,2142
+static int check_efer_lma(102,2414
+static int check_paging(114,2663
+static int check_pae(122,2823
+static uint16_t read_cs(130,3016
+void kmain(138,3307
+
+src/boot/load_kernel.c,732
+    uint8_t  ident[ident4,38
+    uint16_t type;5,62
+    uint16_t machine;6,81
+    uint32_t version;7,103
+    uint64_t entry;8,125
+    uint64_t phoff;9,173
+    uint64_t shoff;10,230
+    uint32_t flags;11,250
+    uint16_t ehsize;12,270
+    uint16_t phentsize;13,291
+    uint16_t phnum;14,315
+    uint16_t shentsize;15,369
+    uint16_t shnum;16,393
+    uint16_t shstrndx;17,413
+} __attribute__((packed)) elf64_hdr_t;18,436
+    uint32_t type;21,493
+    uint32_t flags;22,533
+    uint64_t offset;23,553
+    uint64_t vaddr;24,604
+    uint64_t paddr;25,662
+    uint64_t filesz;26,682
+    uint64_t memsz;27,733
+    uint64_t align;28,805
+} __attribute__((packed)) elf64_phdr_t;29,825
+void parse_and_jump_elf(31,866
+
+src/boot/boot_stage2.c,847
+#define KERNEL_ELF_LBA 7,91
+#define KERNEL_ELF_DST 8,118
+    uint8_t  ident[ident11,169
+    uint16_t type;12,193
+    uint16_t machine;13,212
+    uint32_t version;14,234
+    uint64_t entry;15,256
+    uint64_t phoff;16,304
+    uint64_t shoff;17,361
+    uint32_t flags;18,381
+    uint16_t ehsize;19,401
+    uint16_t phentsize;20,422
+    uint16_t phnum;21,446
+    uint16_t shentsize;22,500
+    uint16_t shnum;23,524
+    uint16_t shstrndx;24,544
+} __attribute__((packed)) elf64_hdr_t;25,567
+    uint32_t type;28,624
+    uint32_t flags;29,664
+    uint64_t offset;30,684
+    uint64_t vaddr;31,735
+    uint64_t paddr;32,793
+    uint64_t filesz;33,813
+    uint64_t memsz;34,864
+    uint64_t align;35,936
+} __attribute__((packed)) elf64_phdr_t;36,956
+uint32_t kernel_entry 39,1014
+void parse_elf_32(41,1042
+void stage2(70,1852
+
+src/boot/vga.c,234
+static uint8_t *vmem vmem4,38
+static int flat_coord(6,82
+static inline void putc(11,166
+static inline void putstr(19,300
+static void putn(29,495
+static void puth(42,684
+static inline void clear(60,1036
+vga_t init_vga(67,1158
+
+src/boot/string.c,79
+inline size_t strlen(3,21
+inline void revstr(11,127
+inline void itoa(26,365
+
+src/boot/cr4.c,22
+void enable_pae(3,20
+
+src/boot/gdt.c,106
+static gdt_entry_t gdt64[gdt643,18
+static gdt_descriptor_t gdt_descriptor 20,489
+void load_gdt(22,536
+
+src/boot/ata.c,621
+static inline void outb(3,18
+static inline uint8_t inb(11,159
+static inline uint16_t inw(22,330
+#define ATA_PRIMARY_DATA 33,503
+#define ATA_PRIMARY_ERROR 34,537
+#define ATA_PRIMARY_COUNT 35,571
+#define ATA_PRIMARY_LBA_LO 36,605
+#define ATA_PRIMARY_LBA_MID 37,639
+#define ATA_PRIMARY_LBA_HI 38,673
+#define ATA_PRIMARY_DRIVE 39,707
+#define ATA_PRIMARY_STATUS 40,741
+#define ATA_PRIMARY_CMD 41,775
+#define ATA_STATUS_BSY 43,810
+#define ATA_STATUS_DRQ 44,850
+#define ATA_STATUS_ERR 45,904
+#define ATA_CMD_READ 47,946
+static void ata_wait_ready(49,995
+static void ata_wait_bsy(61,1343
+void ata_read(69,1563
+
+src/boot/paging.c,401
+#define PAGE_PRESENT 3,20
+#define PAGE_WRITABLE 4,53
+#define PAGE_HUGE 5,86
+__attribute__((aligned(4096))) static uint64_t pml4[pml48,231
+__attribute__((aligned(4096))) static uint64_t pdpt[pdpt9,289
+__attribute__((aligned(4096))) static uint64_t pd[pd10,347
+void setup_paging(12,404
+#define EFER_MSR 30,916
+#define EFER_LME 31,947
+void enable_efer_lme(33,977
+void enable_paging(55,1556
+
+inc/string.h,29
+#define __OS_STRING_H__2,24
+
+inc/cr4.h,23
+#define __CR0_H__2,18
+
+inc/gdt.h,416
+#define __OS_GDT_H__2,21
+typedef struct gdt_entry_s 6,63
+    uint16_t limit;7,92
+    uint16_t base_low;8,112
+    uint8_t base_mid;9,135
+    uint8_t access;10,157
+    uint8_t flags;11,177
+    uint8_t base_high;12,196
+} __attribute__((packed)) gdt_entry_t;13,219
+typedef struct gdt_descriptor_s 15,259
+    uint16_t size;16,293
+    uint64_t gdt_ptr;17,328
+} __attribute__((packed)) gdt_descriptor_t;18,350
+
+inc/types.h,331
+#define __OS_TYPES_H__2,23
+#define INT32_SIZE	4,47
+typedef unsigned char uint8_t;6,70
+typedef unsigned short uint16_t;7,101
+typedef unsigned int uint32_t;8,134
+typedef unsigned long uint64_t;9,165
+typedef unsigned long size_t;10,197
+typedef struct vector2D_s 12,228
+    int x;13,256
+    int y;14,267
+} vector2D_t;15,278
+
+inc/ata.h,26
+#define __OS_ATA_H__2,21
+
+inc/vga.h,294
+#define __OS_VGA_H__2,21
+#define VGA_WIDTH	6,63
+#define VGA_HEIGHT	7,84
+#define VGA_MEM 8,106
+typedef struct vga_s 10,132
+    void (*putc)putc11,155
+    void (*putstr)putstr12,196
+    void (*putn)putn13,248
+    void (*puth)puth14,288
+    void (*clear)clear15,328
+} vga_t;16,353
+
+inc/paging.h,29
+#define __OS_PAGING_H__2,24

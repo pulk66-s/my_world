@@ -1,0 +1,162 @@
+[
+  {
+    "arguments": [
+      "/usr/bin/gcc",
+      "-W",
+      "-Wall",
+      "-Wextra",
+      "-ffreestanding",
+      "-fno-stack-protector",
+      "-fno-pic",
+      "-I./inc",
+      "-m64",
+      "-c",
+      "-o",
+      "src/kernel/kernel.o",
+      "src/kernel/kernel.c"
+    ],
+    "directory": "/home/hugo/Perso/my_world/os",
+    "file": "/home/hugo/Perso/my_world/os/src/kernel/kernel.c",
+    "output": "/home/hugo/Perso/my_world/os/src/kernel/kernel.o"
+  },
+  {
+    "arguments": [
+      "/usr/bin/gcc",
+      "-W",
+      "-Wall",
+      "-Wextra",
+      "-ffreestanding",
+      "-fno-stack-protector",
+      "-fno-pic",
+      "-I./inc",
+      "-m32",
+      "-c",
+      "-o",
+      "src/boot/boot_stage2.o",
+      "src/boot/boot_stage2.c"
+    ],
+    "directory": "/home/hugo/Perso/my_world/os",
+    "file": "/home/hugo/Perso/my_world/os/src/boot/boot_stage2.c",
+    "output": "/home/hugo/Perso/my_world/os/src/boot/boot_stage2.o"
+  },
+  {
+    "arguments": [
+      "/usr/bin/gcc",
+      "-W",
+      "-Wall",
+      "-Wextra",
+      "-ffreestanding",
+      "-fno-stack-protector",
+      "-fno-pic",
+      "-I./inc",
+      "-m32",
+      "-c",
+      "-o",
+      "src/boot/vga.o",
+      "src/boot/vga.c"
+    ],
+    "directory": "/home/hugo/Perso/my_world/os",
+    "file": "/home/hugo/Perso/my_world/os/src/boot/vga.c",
+    "output": "/home/hugo/Perso/my_world/os/src/boot/vga.o"
+  },
+  {
+    "arguments": [
+      "/usr/bin/gcc",
+      "-W",
+      "-Wall",
+      "-Wextra",
+      "-ffreestanding",
+      "-fno-stack-protector",
+      "-fno-pic",
+      "-I./inc",
+      "-m32",
+      "-c",
+      "-o",
+      "src/boot/string.o",
+      "src/boot/string.c"
+    ],
+    "directory": "/home/hugo/Perso/my_world/os",
+    "file": "/home/hugo/Perso/my_world/os/src/boot/string.c",
+    "output": "/home/hugo/Perso/my_world/os/src/boot/string.o"
+  },
+  {
+    "arguments": [
+      "/usr/bin/gcc",
+      "-W",
+      "-Wall",
+      "-Wextra",
+      "-ffreestanding",
+      "-fno-stack-protector",
+      "-fno-pic",
+      "-I./inc",
+      "-m32",
+      "-c",
+      "-o",
+      "src/boot/gdt.o",
+      "src/boot/gdt.c"
+    ],
+    "directory": "/home/hugo/Perso/my_world/os",
+    "file": "/home/hugo/Perso/my_world/os/src/boot/gdt.c",
+    "output": "/home/hugo/Perso/my_world/os/src/boot/gdt.o"
+  },
+  {
+    "arguments": [
+      "/usr/bin/gcc",
+      "-W",
+      "-Wall",
+      "-Wextra",
+      "-ffreestanding",
+      "-fno-stack-protector",
+      "-fno-pic",
+      "-I./inc",
+      "-m32",
+      "-c",
+      "-o",
+      "src/boot/cr4.o",
+      "src/boot/cr4.c"
+    ],
+    "directory": "/home/hugo/Perso/my_world/os",
+    "file": "/home/hugo/Perso/my_world/os/src/boot/cr4.c",
+    "output": "/home/hugo/Perso/my_world/os/src/boot/cr4.o"
+  },
+  {
+    "arguments": [
+      "/usr/bin/gcc",
+      "-W",
+      "-Wall",
+      "-Wextra",
+      "-ffreestanding",
+      "-fno-stack-protector",
+      "-fno-pic",
+      "-I./inc",
+      "-m32",
+      "-c",
+      "-o",
+      "src/boot/paging.o",
+      "src/boot/paging.c"
+    ],
+    "directory": "/home/hugo/Perso/my_world/os",
+    "file": "/home/hugo/Perso/my_world/os/src/boot/paging.c",
+    "output": "/home/hugo/Perso/my_world/os/src/boot/paging.o"
+  },
+  {
+    "arguments": [
+      "/usr/bin/gcc",
+      "-W",
+      "-Wall",
+      "-Wextra",
+      "-ffreestanding",
+      "-fno-stack-protector",
+      "-fno-pic",
+      "-I./inc",
+      "-m32",
+      "-c",
+      "-o",
+      "src/boot/ata.o",
+      "src/boot/ata.c"
+    ],
+    "directory": "/home/hugo/Perso/my_world/os",
+    "file": "/home/hugo/Perso/my_world/os/src/boot/ata.c",
+    "output": "/home/hugo/Perso/my_world/os/src/boot/ata.o"
+  }
+]

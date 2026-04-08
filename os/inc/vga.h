@@ -11,7 +11,7 @@ typedef struct vga_s {
     void (*putc)(char c, vector2D_t at);
     void (*putstr)(const char *str, vector2D_t at);
     void (*putn)(int x, vector2D_t at);
-    void (*puth)(int x, vector2D_t at);
+    void (*puth)(uint32_t x, vector2D_t at);
     void (*clear)(void);
 } vga_t;
 

@@ -28,7 +28,7 @@ _start:
     cmp ax, 1                   ; ax should be 0x80 (first HDD)
     je loop
     mov dl, al    
-    mov al, 4
+    mov al, 9
     mov bx, 0x7e00              ; Right after the boot signature
     call read_disk
     cmp ax, 1
@@ -402,4 +402,3 @@ pm:
     call stage2
 .secure_loop:                   ; This code should never be executed, kmain should launch an inf loop
     jmp .secure_loop
-
